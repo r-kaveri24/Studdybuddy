@@ -61,7 +61,7 @@ Return your response strictly in the following JSON format:
       "label": "New JEE-Level Question 1",
       "probability": "Low",
       "question": "<Insert question text>",
-      "options": ["<Option A>", "<Option B>", "<Option C>", "<Option D>"],  // optional, include only if applicable
+      "options": ["<Option A>", "<Option B>", "<Option C>", "<Option D>"],  
       "solution": "<Insert full solution with explanation>",
       "tags": ["Electrochemistry", "Galvanic Cell"],  // optional, include if relevant
       "difficulty": "Moderate"  // optional, "Easy", "Moderate", "Hard"

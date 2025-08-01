@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+import json
 
 from app.api import routes
 from app.core.middleware import clerk_auth_middleware
@@ -34,17 +35,23 @@ async def generate_paper(req: QuestionRequest, request: Request):
 
     final_paper = []
     for topic in req.topics:
-        generated_questions = generate_questions_for_topic(topic, num_questions=req.num_questions)
-        tagged_questions = auto_tag_each_generated_question(generated_questions, db_papers, embeddings)
-        final_paper.append(f"--- {topic} ---\n\n{tagged_questions}")
+        generated_raw = generate_questions_for_topic(topic, num_questions=req.num_questions)
+    
+        try:
+            parsed = json.loads(generated_raw) 
+        except json.JSONDecodeError:
+            raise HTTPException(status_code=500, detail=f"Failed to parse AI output for topic: {topic}")
 
-    combined_paper = "\n\n".join(final_paper)
-
+        questions = parsed.get("questions", [])
+        final_paper.append({
+            "topic": topic,
+            "questions": questions
+    })
     return {
-        "topics": req.topics,
-        "num_questions": req.num_questions,
-        "questions": combined_paper
-    }
+    "topics": req.topics,
+    "num_questions": req.num_questions,
+    "questions": final_paper 
+}
 
 
 @app.get("/secure-endpoint")
